@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "_macros.html" import toolbar %}{% block body %}<h1>{{me.name}}</h1>
+<p><a class="btn" href="/activity/new">Schedule an activity</a></p>
+{{ toolbar('tbody tr.row', 'Search your activities') }}
+<table><tr><th>When</th><th>Activity</th><th>Filled</th><th>Waiting</th></tr>
+{% for a in acts %}<tr class="row"><td>{{a.date}} {{a.start}}</td><td><a href="/activity/{{a.id}}">{{a.title}}</a>{{ ' (cancelled)' if a.cancelled }}</td>
+<td>{{a.filled}}/{{a.capacity}}</td><td>{{waiting.get(a.id,0)}}</td></tr>{% else %}<tr><td colspan="4">Nothing scheduled yet.</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "_macros.html" import card, toolbar %}{% block body %}<h1>Matches in {{me.city}}</h1>
+{{ toolbar('.grid .card', 'Search title, home or area', not kind) }}
+<div class="grid">{% for s, why, a in ranked %}{% call card(a) %}<p><b>{{s}}% match</b>{% if why %} · {{why|join(' · ')}}{% endif %}</p><a class="btn" href="/activity/{{a.id}}">View</a>{% endcall %}
+{% else %}<p>No open activities in your city right now.</p>{% endfor %}</div>{% endblock %}

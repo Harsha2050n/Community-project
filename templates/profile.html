@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import checks %}{% block body %}
+<h1>{{ ('Register' if new else 'Edit') }} {{ 'old age home' if role=='home' else 'volunteer' }} profile</h1>
+<form method="post" class="stack"><input type="hidden" name="csrf" value="{{csrf}}">
+{% if new %}<label>Email <input type="email" name="email" value="{{v.get('email','')}}" required></label>
+<label>Password (8+ characters) <input type="password" name="password" minlength="8" required></label>{% endif %}
+<label>{{ 'Home name' if role=='home' else 'Full name' }} <input name="name" value="{{v['name'] or ''}}" required maxlength="100"></label>
+<label>Phone <input name="phone" type="tel" value="{{v['phone'] or ''}}" required></label>
+<label>City <input name="city" value="{{v['city'] or ''}}" required></label>
+<label>Neighbourhood <input name="area" value="{{v['area'] or ''}}"></label>
+<label>{{ 'About the home and visiting rules (include your registration number)' if role=='home' else 'About you' }}
+<textarea name="about" rows="4">{{v['about'] or ''}}</textarea></label>
+{% if role=='volunteer' %}{{ checks('skills', M.SKILLS, multi('skills')) }}{{ checks('languages', M.LANGUAGES, multi('languages')) }}
+{{ checks('days', M.DAYS, multi('days')) }}{{ checks('slots', M.SLOTS, multi('slots')) }}{% endif %}
+{% if new %}<label class="inline"><input type="checkbox" name="consent" required>
+{{ 'I am authorised to register this home, and will supervise all visits and protect residents\' privacy.' if role=='home' else
+'I am 18 or older, agree to identity and background checks, and will not photograph residents or accept money or gifts from them.' }}</label>{% endif %}
+<button class="btn">Save</button></form>{% endblock %}

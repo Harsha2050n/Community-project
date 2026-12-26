@@ -1,0 +1,11 @@
+{% macro checks(name, options, selected) %}<fieldset><legend>{{name|capitalize}}</legend><div class="checks">
+{% for o in options %}<label><input type="checkbox" name="{{name}}" value="{{o}}" {{'checked' if o in selected}}> {{o}}</label>{% endfor %}
+</div></fieldset>{% endmacro %}
+{% macro card(a) %}<article class="card" data-type="{{a.kind}}"><span class="tag {{a.kind}}">{{a.kind}}</span>
+<h3>{{a.title}}</h3><p>{{a.home}} · {{a.area}}, {{a.city}}<br>{{a.date}}, {{a.start}}–{{a.end}}<br>{{a.filled}} of {{a.capacity}} places filled</p>
+<progress class="bar" value="{{a.filled}}" max="{{a.capacity}}" aria-label="Places filled"></progress>
+{{ caller() if caller }}</article>{% endmacro %}
+{% macro toolbar(target, label, kinds=false) %}<div class="toolbar" data-filter="{{target}}" hidden>
+<input type="search" placeholder="{{label}}" aria-label="{{label}}">
+{% if kinds %}{% for k,l in [('','All'),('visit','Visits'),('event','Events'),('support','Support')] %}<button type="button" class="chip" data-kind="{{k}}" aria-pressed="{{'true' if not k else 'false'}}">{{l}}</button>{% endfor %}{% endif %}
+<p class="empty" hidden>Nothing matches your search.</p></div>{% endmacro %}

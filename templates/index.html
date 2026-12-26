@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "_macros.html" import card, toolbar %}{% block body %}
+<section class="hero"><h1>Give an afternoon. Keep someone company.</h1>
+<p>Saathi connects verified volunteers with old age homes for visits, events and practical support.</p>
+{% if not me %}<p><a class="btn" href="/register/volunteer">I want to volunteer</a> <a class="btn alt" href="/register/home">Register an old age home</a></p>{% endif %}</section>
+<h2>Coming up</h2>{{ toolbar('.grid .card', 'Search activities', true) }}<div class="grid">{% for a in upcoming %}{% call card(a) %}{% if me %}<a href="/activity/{{a.id}}">Details</a>{% endif %}{% endcall %}{% else %}<p>Nothing scheduled yet.</p>{% endfor %}</div>
+{% endblock %}

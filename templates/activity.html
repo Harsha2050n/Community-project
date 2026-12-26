@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block body %}
+{% macro post(url, label, cls='btn', ask='') %}<form {% if ask %}data-confirm="{{ask}}"{% endif %} method="post" action="{{url}}" class="act"><input type="hidden" name="csrf" value="{{csrf}}"><button class="{{cls}}">{{label}}</button></form>{% endmacro %}
+<span class="tag {{a.kind}}">{{a.kind}}</span><h1>{{a.title}}{{ ' (cancelled)' if a.cancelled }}</h1>
+<p><b>{{a.date}}, {{a.start}}–{{a.end}}</b> · {{a.filled}} of {{a.capacity}} places filled</p>
+<p class="pre">{{a.description}}</p>
+<h2>{{home.name}}</h2><p>{{home.area}}, {{home.city}}</p><p class="pre">{{home.about}}</p>
+{% if mine and mine.status in ['approved','attended'] %}<p>Contact: {{home.phone}}</p>{% endif %}
+{% if (owner or (mine and mine.status in ['approved','attended'])) and not a.cancelled %}<p><a href="/activity/{{a.id}}/calendar.ics">Add to calendar</a></p>{% endif %}
+
+{% if me.role=='volunteer' %}
+ {% if mine %}<p>Your booking: <b>{{mine.status}}</b></p>{% endif %}
+ {% if not a.cancelled and not started(a) %}
+  {% if not mine or mine.status=='withdrawn' %}{{ post('/activity/%d/request'|format(a.id), 'Request to join') }}
+  {% elif mine.status in ['requested','approved'] %}{{ post('/activity/%d/withdraw'|format(a.id), 'Withdraw', 'btn alt', 'Withdraw from this activity?') }}{% endif %}
+ {% endif %}
+ {% if mine and mine.status=='attended' %}<form method="post" action="/activity/{{a.id}}/feedback" class="stack"><input type="hidden" name="csrf" value="{{csrf}}">
+ <label>How did it go? <textarea name="feedback" required>{{mine.feedback}}</textarea></label><button class="btn">Save feedback</button></form>{% endif %}
+{% endif %}
+
+{% if owner %}
+ <h2>Volunteers</h2>
+ {% for p in people %}<article class="card"><h3>{{p.name}} · {{p.status}}</h3>
+ <p>{{p.about}}<br>Skills: {{items(p.skills)|sort|join(', ') or '–'}}<br>Languages: {{items(p.languages)|sort|join(', ') or '–'}}
+ {% if p.status in ['approved','attended'] %}<br>Phone: {{p.phone}}{% endif %}{% if p.account!='verified' %}<br><b>Account {{p.account}}: do not admit.</b>{% endif %}
+ {% if p.feedback %}<br>Feedback: {{p.feedback}}{% endif %}</p>
+ {% if not a.cancelled %}
+  {% if p.status=='requested' and not started(a) %}{{ post('/booking/%d/approve'|format(p.id), 'Approve') }}{% endif %}
+  {% if p.status in ['requested','approved'] and not started(a) %}{{ post('/booking/%d/decline'|format(p.id), 'Decline', 'btn alt', 'Decline this volunteer?') }}{% endif %}
+  {% if p.status=='approved' and ended(a) %}{{ post('/booking/%d/attended'|format(p.id), 'Mark attended') }}{{ post('/booking/%d/absent'|format(p.id), 'Did not come', 'btn alt') }}{% endif %}
+ {% endif %}</article>{% else %}<p>No requests yet.</p>{% endfor %}
+ {% if not a.cancelled and not started(a) %}{{ post('/activity/%d/cancel'|format(a.id), 'Cancel this activity', 'btn alt', 'Cancel this activity for everyone?') }}{% endif %}
+{% endif %}
+
+{% if owner or (mine and mine.status in ['approved','attended','absent']) %}
+<details><summary>Report a safety concern</summary><form method="post" action="/activity/{{a.id}}/concern" class="stack"><input type="hidden" name="csrf" value="{{csrf}}">
+<label>What happened? (In an emergency call 112 first.) <textarea name="detail" required></textarea></label><button class="btn">Send to admin</button></form></details>{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_macros.html" import toolbar %}{% block body %}<h1>Namaste, {{me.name}}</h1>
+<p class="stat"><b>{{ '%g'|format(hours) }}</b> volunteer hours logged</p>
+<p><a class="btn" href="/find">Find activities</a></p><h2>Your bookings</h2>
+{{ toolbar('tbody tr.row', 'Search your bookings') }}
+<table><tr><th>When</th><th>Activity</th><th>Home</th><th>Status</th></tr>
+{% for b in mine %}<tr class="row"><td>{{b.date}} {{b.start}}</td><td><a href="/activity/{{b.activity_id}}">{{b.title}}</a></td><td>{{b.home}}</td>
+<td>{{ 'cancelled' if b.cancelled else b.status }}</td></tr>{% else %}<tr><td colspan="4">No bookings yet.</td></tr>{% endfor %}</table>{% endblock %}
